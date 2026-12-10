@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Food Donation - FoodSaver</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    <h2>🥗 FoodSaver</h2>
+    <a href="/">Dashboard</a>
+    <a href="/inventory">Inventory</a>
+    <a href="/logout">Logout</a>
+</nav>
+
+<div class="container">
+
+    <h1>❤️ Food Donation</h1>
+    <p>Share surplus food and help people in need.</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>List Food for Donation</h2>
+
+    <form method="POST">
+
+        <label>Food Name</label>
+        <input type="text" name="food_name"
+               placeholder="Enter food name" required>
+
+        <label>Quantity</label>
+        <input type="text" name="quantity"
+               placeholder="Example: 5 kg" required>
+
+        <label>Location</label>
+        <input type="text" name="location"
+               placeholder="Enter location" required>
+
+        <label>Contact Number</label>
+        <input type="tel" name="contact"
+               placeholder="Enter contact number" required>
+
+        <button type="submit">Submit Donation</button>
+
+    </form>
+
+    <h2>Available Food Donations</h2>
+
+    {% for item in donations %}
+    <div class="card">
+
+        <h3>{{ item.food_name }}</h3>
+        <p>Quantity: {{ item.quantity }}</p>
+        <p>Location: {{ item.location }}</p>
+        <p>Status: {{ item.status }}</p>
+
+        {% if item.status == 'Available' and item.user_id == session['user_id'] %}
+            <a href="{{ url_for('complete_donation', donation_id=item.id) }}">
+                Mark as Completed
+            </a>
+        {% endif %}
+
+    </div>
+    {% else %}
+        <p>No donations available yet.</p>
+    {% endfor %}
+
+    <p><a href="/">Back to Dashboard</a></p>
+
+</div>
+
+</body>
+</html>
