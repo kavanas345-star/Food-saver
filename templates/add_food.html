@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Add Food - FoodSaver</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<nav>
+    <h2>🥗 FoodSaver</h2>
+
+    <div>
+        <a href="/" data-i18n="home">Home</a>
+        <a href="/inventory" data-i18n="inventory">Inventory</a>
+        <a href="/add_food" data-i18n="addFood">Add Food</a>
+        <a href="/donate" data-i18n="donate">Donate</a>
+        <a href="/recipes" data-i18n="recipes">Recipes</a>
+        <a href="/reports" data-i18n="reports">Reports</a>
+        <a href="/logout" data-i18n="logout">Logout</a>
+
+        <select id="languageSelect"
+                onchange="changeLanguage(this.value)">
+
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="bn">বাংলা</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="pa">ਪੰਜਾਬੀ</option>
+            <option value="ur">اردو</option>
+            <option value="sa">संस्कृतम्</option>
+            <option value="or">ଓଡ଼ିଆ</option>
+            <option value="as">অসমীয়া</option>
+
+        </select>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>➕ Add Food Item</h1>
+
+    <form action="/add_food" method="POST">
+
+        <label data-i18n="foodName">Food Name</label>
+
+        <input
+            type="text"
+            id="food_name"
+            name="name"
+            list="foodList"
+            placeholder="Enter food name"
+            required
+        >
+
+        <datalist id="foodList"></datalist>
+
+        <p id="suggestion" class="message">
+            Enter a food name to get an expiry suggestion.
+        </p>
+
+        <label data-i18n="quantity">Quantity</label>
+
+        <input
+            type="text"
+            name="quantity"
+            placeholder="Example: 1 litre"
+            required
+        >
+
+        <label data-i18n="purchaseDate">Purchase Date</label>
+
+        <input
+            type="date"
+            id="purchase_date"
+            name="purchase_date"
+            required
+        >
+
+        <label data-i18n="expiryDate">
+            Suggested / Actual Expiry Date
+        </label>
+
+        <input
+            type="date"
+            id="expiry_date"
+            name="expiry_date"
+            required
+        >
+
+        <button type="submit" data-i18n="saveFood">
+            Save Food
+        </button>
+
+    </form>
+
+    <a href="/" class="action">
+        Back to Dashboard
+    </a>
+
+</div>
+
+<!-- Language Translation -->
+<script src="{{ url_for('static', filename='translations.js') }}">
+</script>
+
+<script>
+
+// Restore selected language
+document.addEventListener("DOMContentLoaded", function() {
+
+    const savedLanguage =
+        localStorage.getItem("foodSaverLanguage") || "en";
+
+    document.getElementById("languageSelect").value =
+        savedLanguage;
+
+});
+
+// Food expiry estimates
+const expiryDays = {
+
+    "milk": 3,
+    "bread": 5,
+    "tomato": 7,
+    "potato": 30,
+    "rice": 180,
+    "apple": 14,
+    "curd": 5,
+    "cheese": 14,
+    "banana": 5,
+    "carrot": 14,
+    "egg": 21,
+    "onion": 30,
+
+    "spinach": 4,
+    "beans": 7,
+    "cabbage": 10,
+    "broccoli": 5,
+    "cucumber": 7,
+    "brinjal": 5,
+    "pumpkin": 7,
+    "mushroom": 5,
+    "drumstick": 5,
+    "lady finger": 5,
+    "sweet potato": 14,
+    "bottle gourd": 5,
+
+    "mango": 5,
+    "orange": 14,
+    "grapes": 7,
+    "papaya": 5,
+    "watermelon": 7,
+    "pineapple": 5,
+    "kiwi": 7,
+    "guava": 5,
+    "pomegranate": 14,
+    "coconut": 30,
+
+    "butter": 30,
+    "paneer": 3,
+    "yogurt": 5,
+    "ghee": 180,
+    "buttermilk": 3,
+
+    "wheat": 180,
+    "dal": 180,
+    "ragi": 180,
+    "oats": 180,
+    "poha": 90,
+    "maida": 90,
+    "rajma": 180,
+    "chickpeas": 180,
+
+    "sugar": 365,
+    "salt": 365,
+    "biscuits": 90,
+    "noodles": 180,
+    "honey": 365
+
+};
+
+// Food elements
+const foodInput =
+    document.getElementById("food_name");
+
+const purchaseInput =
+    document.getElementById("purchase_date");
+
+const expiryInput =
+    document.getElementById("expiry_date");
+
+const suggestion =
+    document.getElementById("suggestion");
+
+const foodList =
+    document.getElementById("foodList");
+
+// Create suggestions
+Object.keys(expiryDays).forEach(food => {
+
+    const option = document.createElement("option");
+
+    option.value =
+        food.charAt(0).toUpperCase() + food.slice(1);
+
+    foodList.appendChild(option);
+
+});
+
+// Calculate expiry
+function suggestExpiry() {
+
+    const food =
+        foodInput.value.trim().toLowerCase();
+
+    const days = expiryDays[food];
+
+    if (!food) {
+
+        suggestion.textContent =
+            "Enter a food name to get an expiry suggestion.";
+
+        expiryInput.value = "";
+        return;
+    }
+
+    if (!days) {
+
+        suggestion.textContent =
+            "No estimate available. Check the food label.";
+
+        expiryInput.value = "";
+        return;
+    }
+
+    if (!purchaseInput.value) {
+
+        suggestion.textContent =
+            "Please select purchase date.";
+
+        expiryInput.value = "";
+        return;
+    }
+
+    const parts =
+        purchaseInput.value.split("-").map(Number);
+
+    const expiry = new Date(
+        parts[0],
+        parts[1] - 1,
+        parts[2]
+    );
+
+    expiry.setDate(expiry.getDate() + days);
+
+    const year = expiry.getFullYear();
+
+    const month =
+        String(expiry.getMonth() + 1).padStart(2, "0");
+
+    const day =
+        String(expiry.getDate()).padStart(2, "0");
+
+    expiryInput.value =
+        `${year}-${month}-${day}`;
+
+    suggestion.textContent =
+        "Estimated expiry: " + days +
+        " days after purchase. Verify the actual food label and storage conditions.";
+
+}
+
+foodInput.addEventListener("input", suggestExpiry);
+
+purchaseInput.addEventListener("change", suggestExpiry);
+
+</script>
+
+</body>
+</html>
