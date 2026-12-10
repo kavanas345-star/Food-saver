@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodSaver - Login</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9, #fafffa);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.10);
+            text-align: center;
+        }
+
+        h1 {
+            color: #218c4a;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            color: #333;
+        }
+
+        p {
+            color: #666;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 18px;
+            background: #269653;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16783b;
+        }
+
+        .message {
+            color: #d32f2f;
+        }
+
+        .divider {
+            margin: 22px 0;
+            color: #999;
+        }
+
+        .qr-section {
+            padding: 18px;
+            border: 1px solid #dcefe1;
+            border-radius: 14px;
+            margin-top: 15px;
+            background: #f8fff9;
+        }
+
+        .qr-section img {
+            width: 190px;
+            max-width: 100%;
+            margin: 12px auto;
+        }
+
+        .secondary {
+            background: #ffffff;
+            color: #218c4a;
+            border: 1px solid #218c4a;
+        }
+
+        a {
+            color: #218c4a;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🥗 FoodSaver</h1>
+    <p>Save Food, Save Lives, Build a Sustainable Future.</p>
+
+    <h2>Welcome Back!</h2>
+    <p>Login to manage your food and reduce waste.</p>
+
+    <!-- Language Selection -->
+    <label for="language">🌐 Select Your Language</label>
+
+    <select id="language" onchange="changeLanguage()">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="ml">മലയാളം (Malayalam)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+        <option value="ur">اردو (Urdu)</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+        <option value="de">German</option>
+        <option value="ar">Arabic</option>
+        <option value="zh">Chinese</option>
+        <option value="ja">Japanese</option>
+    </select>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Email Login -->
+    <form method="POST"
+          action="{{ url_for('login') }}">
+
+        <h3>Login with Email</h3>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Enter password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <div class="divider">OR</div>
+
+    <!-- QR Login -->
+    <div class="qr-section">
+
+        <h3>📱 Login with QR Code</h3>
+
+        <p>Generate a secure QR code and scan it using your authenticated FoodSaver mobile account.</p>
+
+        <button type="button" onclick="generateQR()">
+            Generate QR Code
+        </button>
+
+        <div id="qrResult" hidden>
+            <img id="qrImage" alt="Temporary QR Login Code">
+
+            <p id="qrStatus">Waiting for mobile confirmation...</p>
+
+            <p>Time remaining: <strong id="countdown">120</strong> seconds</p>
+
+            <button type="button"
+                    class="secondary"
+                    onclick="generateQR()">
+                Refresh QR
+            </button>
+
+            <button type="button"
+                    class="secondary"
+                    onclick="cancelQR()">
+                Cancel Login
+            </button>
+        </div>
+
+    </div>
+
+    <div class="divider">OR</div>
+
+    <!-- Phone Login -->
+    <button type="button"
+            class="secondary"
+            onclick="window.location.href='/phone-login'">
+        📞 Login with Phone & OTP
+    </button>
+
+    <!-- Google Login -->
+    <button type="button"
+            class="secondary"
+            onclick="window.location.href='/google-login'">
+        Continue with Google
+    </button>
+
+    <p>Don't have an account?
+        <a href="{{ url_for('register') }}">Register Here</a>
+    </p>
+
+</div>
+
+<script>
+    const translations = {
+        en: {
+            welcome: "Welcome Back!",
+            description: "Login to manage your food and reduce waste.",
+            login: "Login",
+            language: "Select Your Language"
+        },
+        kn: {
+            welcome: "ಮತ್ತೆ ಸ್ವಾಗತ!",
+            description: "ನಿಮ್ಮ ಆಹಾರವನ್ನು ನಿರ್ವಹಿಸಿ ಮತ್ತು ಆಹಾರ ವ್ಯರ್ಥವನ್ನು ಕಡಿಮೆ ಮಾಡಿ.",
+            login: "ಲಾಗಿನ್",
+            language: "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+        },
+        hi: {
+            welcome: "वापसी पर स्वागत है!",
+            description: "अपने भोजन का प्रबंधन करें और बर्बादी कम करें।",
+            login: "लॉगिन",
+            language: "अपनी भाषा चुनें"
+        },
+        ta: {
+            welcome: "மீண்டும் வரவேற்கிறோம்!",
+            description: "உங்கள் உணவை நிர்வகித்து வீணாவதை குறைக்கவும்.",
+            login: "உள்நுழைய",
+            language: "உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்"
+        },
+        te: {
+            welcome: "మళ్లీ స్వాగతం!",
+            description: "మీ ఆహారాన్ని నిర్వహించి వృథాను తగ్గించండి.",
+            login: "లాగిన్",
+            language: "మీ భాషను ఎంచుకోండి"
+        }
+    };
+
+    function changeLanguage() {
+        const lang = document.getElementById("language").value;
+
+        localStorage.setItem("foodsaver_language", lang);
+
+        const t = translations[lang] || translations.en;
+
+        document.querySelector("h2").textContent = t.welcome;
+        document.querySelector("form button").textContent = t.login;
+        document.querySelector("label[for='language']").textContent =
+            "🌐 " + t.language;
+    }
+
+    document.getElementById("language").value =
+        localStorage.getItem("foodsaver_language") || "en";
+
+    changeLanguage();
+
+    let qrTimer;
+    let statusTimer;
+    let remaining = 120;
+    let currentQRSession = null;
+
+    async function generateQR() {
+        cancelQR();
+
+        const result = document.getElementById("qrResult");
+        const status = document.getElementById("qrStatus");
+
+        result.hidden = false;
+        status.textContent = "Generating secure QR code...";
+
+        try {
+            const response = await fetch("/api/qr-login/create", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({})
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to generate QR");
+            }
+
+            currentQRSession = data.session_id;
+
+            document.getElementById("qrImage").src = data.qr_image;
+            remaining = data.expires_in || 120;
+
+            status.textContent = "Waiting for mobile confirmation...";
+
+            startCountdown();
+            checkQRStatus();
+
+        } catch (error) {
+            status.textContent = error.message;
+        }
+    }
+
+    function startCountdown() {
+        clearInterval(qrTimer);
+
+        document.getElementById("countdown").textContent = remaining;
+
+        qrTimer = setInterval(() => {
+            remaining--;
+
+            document.getElementById("countdown").textContent = remaining;
+
+            if (remaining <= 0) {
+                clearInterval(qrTimer);
+                clearInterval(statusTimer);
+
+                document.getElementById("qrStatus").textContent =
+                    "QR expired. Please refresh.";
+            }
+        }, 1000);
+    }
+
+    async function checkQRStatus() {
+        clearInterval(statusTimer);
+
+        statusTimer = setInterval(async () => {
+            if (!currentQRSession || remaining <= 0) return;
+
+            try {
+                const response = await fetch(
+                    "/api/qr-login/status/" +
+                    encodeURIComponent(currentQRSession)
+                );
+
+                const data = await response.json();
+
+                if (data.status === "approved") {
+                    clearInterval(qrTimer);
+                    clearInterval(statusTimer);
+
+                    document.getElementById("qrStatus").textContent =
+                        "Login successful! Redirecting...";
+
+                    window.location.href = data.redirect_url || "/dashboard";
+                }
+
+                if (data.status === "expired" ||
+                    data.status === "cancelled") {
+
+                    clearInterval(qrTimer);
+                    clearInterval(statusTimer);
+
+                    document.getElementById("qrStatus").textContent =
+                        "QR session expired or cancelled.";
+                }
+
+            } catch (error) {
+                console.error(error);
+            }
+
+        }, 2000);
+    }
+
+    async function cancelQR() {
+        clearInterval(qrTimer);
+        clearInterval(statusTimer);
+
+        if (currentQRSession) {
+            try {
+                await fetch("/api/qr-login/cancel", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        session_id: currentQRSession
+                    })
+                });
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        currentQRSession = null;
+        document.getElementById("qrResult").hidden = true;
+    }
+</script>
+
+</body>
+</html>
